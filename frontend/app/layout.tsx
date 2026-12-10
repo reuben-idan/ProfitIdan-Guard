@@ -4,9 +4,9 @@ import TabBar from "@/components/TabBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ProfitPilot AI — the AI CFO for distributors",
+  title: "TradeGuard AI — agricultural trade assurance",
   description:
-    "Investigates profit leaks, verifies every figure, forecasts cash risk, and drafts your next action. Built for African distributors.",
+    "Multi-agent agricultural transaction investigation with evidence verification and human-controlled resolution.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg" },
 };
@@ -19,6 +19,7 @@ export const viewport: Viewport = {
 
 const NAV = [
   { href: "/", label: "Review" },
+  { href: "/tradeguard", label: "TradeGuard" },
   { href: "/history", label: "History" },
   { href: "/actions", label: "Actions" },
   { href: "/pricing", label: "Pricing" },

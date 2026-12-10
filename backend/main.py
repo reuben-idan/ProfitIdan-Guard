@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, investigations, sessions, uploads
+from .api import actions, investigations, sessions, tradeguard, uploads
 
 
 def cors_origins() -> list[str]:
@@ -35,6 +35,7 @@ app.include_router(uploads.router)
 app.include_router(investigations.router)
 app.include_router(actions.router)
 app.include_router(sessions.router)
+app.include_router(tradeguard.router)
 
 
 @app.exception_handler(Exception)

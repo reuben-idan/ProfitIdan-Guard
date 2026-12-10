@@ -9,6 +9,7 @@ import pytest
 from backend.api import actions as actions_api
 from backend.api import investigations as inv_api
 from backend.api import sessions as sessions_api
+from backend.api import tradeguard as tradeguard_api
 from backend.api import uploads as uploads_api
 from backend.main import app, health
 
@@ -26,11 +27,34 @@ def test_health():
     assert health() == {"status": "ok"}
 
 
+def test_tradeguard_demo_workflow():
+    body = tradeguard_api.investigate(tradeguard_api.TradeGuardRequest())
+    assert body["completed"] is True
+    assert len(body["agents"]) == 3
+    assert body["agents"][1]["calculation"]["discrepancy"] == 15
+    assert body["report"]["findings"][0]["verdict"] == "verified"
+    assert body["report"]["recommended_action"]["requires_approval"] is True
+
+
+def test_tradeguard_approval_requires_actor():
+    with pytest.raises(Exception):
+        tradeguard_api.approve(
+            "DH-2026-001",
+            tradeguard_api.TradeGuardApproval(approved_by=" "),
+        )
+
+
 def test_routes_wired():
     assert any(getattr(r, "path", "") == "/health" for r in app.routes)
     assert len(app.routes) > 5  # routers included (possibly lazily)
     paths: set[tuple[str, str]] = set()
-    for router in (uploads_api.router, inv_api.router, actions_api.router, sessions_api.router):
+    for router in (
+        uploads_api.router,
+        inv_api.router,
+        actions_api.router,
+        sessions_api.router,
+        tradeguard_api.router,
+    ):
         for r in router.routes:
             for method in sorted(getattr(r, "methods", None) or []):
                 paths.add((method, r.path))
@@ -53,6 +77,8 @@ def test_routes_wired():
         ("GET", "/sessions/{session_id}"),
         ("GET", "/sessions/{session_id}/snapshot"),
         ("GET", "/sessions/{session_id}/charts"),
+        ("POST", "/tradeguard/investigate"),
+        ("POST", "/tradeguard/investigate/{transaction_id}/approve"),
     ]
     for method, path in expected:
         assert (method, path) in paths, (method, path)

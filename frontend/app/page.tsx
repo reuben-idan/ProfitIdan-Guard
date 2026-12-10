@@ -281,7 +281,7 @@ export default function Home() {
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulseGlow rounded-full bg-gold-100" />
-              Muse Spark · Meta Model API
+              Instant review · model-free
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               TradeGuard verified
@@ -324,9 +324,9 @@ export default function Home() {
             </dl>
           </div>
 
-          {/* Pipeline strip: model → tools → verifier → action */}
+          {/* Pipeline strip: question → tools → verifier → action */}
           <ol className="mt-6 grid grid-cols-2 gap-2 text-[12px] font-semibold text-white/80 sm:grid-cols-4 sm:text-[13px]">
-            {["Muse reasons", "10 finance tools run", "TradeGuard verifies", "You approve"].map((t, i) => (
+            {["Question sets the scope", "10 finance tools run", "TradeGuard verifies", "You approve"].map((t, i) => (
               <li key={t} className="flex items-center gap-2 rounded-xl border border-white/12 bg-white/8 px-3 py-2.5 backdrop-blur">
                 <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 font-display text-[12px] font-bold text-white">
                   {i + 1}
