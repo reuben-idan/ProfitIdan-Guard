@@ -10,7 +10,7 @@ from the repo plus any sessions uploaded at runtime.
 3. When prompted for `MODEL_API_KEY`, paste the Meta Model API key.
    `MODEL_NAME` and `META_API_BASE_URL` come from the blueprint.
 4. Deploy. Note the service URL, e.g.
-   `https://profitpilot-api.onrender.com`. Check `/health`.
+   `https://profitpilot-api-oregon.onrender.com`. Check `/health`.
 5. CORS is preconfigured: any `https://*.vercel.app` origin is accepted
    via `CORS_ORIGIN_REGEX`, so production and preview deployments work
    without changes. Only if you serve the frontend from a custom domain,
