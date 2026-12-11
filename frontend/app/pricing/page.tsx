@@ -48,11 +48,11 @@ export default function PricingPage() {
     <div className="space-y-6 sm:space-y-8">
       <div>
         <h1 className="max-w-xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          Pricing that pays for itself with one collection
+          One collection pays for years of Pilot
         </h1>
         <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink/70">
           One recovered invoice covers years of ProfitPilot. The Distributor tier costs less than a
-          single spoiled carton of stock per month — and it watches every cedi.
+          single spoiled carton of stock per month — and it watches every cedi, every week.
         </p>
       </div>
 

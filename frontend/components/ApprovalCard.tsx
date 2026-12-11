@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, whatsappLink, type Action } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
-import { Card, Pill } from "./ui";
+import { Card, Pill, Spinner } from "./ui";
 
 const STATUS_TONE: Record<string, "ok" | "warn" | "bad" | "info" | "neutral"> = {
   draft: "neutral",
@@ -16,6 +16,7 @@ export default function ApprovalCard({ action, onChange }: { action: Action; onC
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [trail, setTrail] = useState<{ event: string; actor: string; created_at: string }[] | null>(null);
+  const [signedAs, setSignedAs] = useState("owner");
 
   async function run(fn: () => Promise<unknown>, label: string) {
     setMsg(null);
@@ -64,19 +65,36 @@ export default function ApprovalCard({ action, onChange }: { action: Action; onC
         <p className="mt-1.5 text-xs text-ink/55">Linked finding: {action.finding_ref}</p>
       )}
       {msg && <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-clay">{msg}</p>}
-      <div className="mt-3 flex flex-wrap gap-2 border-t border-ink/10 pt-3 text-sm">
+      {isDraft && (
+        <p className="mt-2.5 text-sm text-ink/60">
+          Pilot drafted this — the decision is yours. Approving signs the audit trail below.
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
+        {isDraft && (
+          <label className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-semibold text-ink/60">
+            Sign as
+            <input
+              value={signedAs}
+              onChange={(e) => setSignedAs(e.target.value)}
+              aria-label="Your name for the audit trail"
+              placeholder="owner"
+              className="min-h-[40px] w-32 rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-sm text-ink"
+            />
+          </label>
+        )}
         <button
           type="button"
           disabled={!isDraft || busy}
-          onClick={() => run(() => api.approveAction(action.id, "owner"), "Approve")}
-          className="inline-flex min-h-[44px] items-center rounded-lg bg-pine-800 px-5 py-2 font-bold text-white transition hover:bg-pine-900 active:scale-[0.98] disabled:opacity-40"
+          onClick={() => run(() => api.approveAction(action.id, signedAs.trim() || "owner"), "Approve")}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pine-800 px-5 py-2 font-bold text-white transition hover:bg-pine-900 active:scale-[0.98] disabled:opacity-40"
         >
-          Approve
+          {busy && <Spinner />} Approve
         </button>
         <button
           type="button"
           disabled={!isDraft || busy}
-          onClick={() => run(() => api.rejectAction(action.id, "owner"), "Reject")}
+          onClick={() => run(() => api.rejectAction(action.id, signedAs.trim() || "owner"), "Reject")}
           className="inline-flex min-h-[44px] items-center rounded-lg border border-ink/15 px-4 py-2 font-semibold transition hover:border-pine-700 active:scale-[0.98] disabled:opacity-40"
         >
           Reject
@@ -85,6 +103,7 @@ export default function ApprovalCard({ action, onChange }: { action: Action; onC
           type="button"
           disabled={action.status !== "approved" || busy}
           onClick={() => run(() => api.executeAction(action.id), "Execute")}
+          title={action.status === "approved" ? "Simulated for the demo — logs the delivery instead of sending" : "Approve first, then execute"}
           className="inline-flex min-h-[44px] items-center rounded-lg border border-ink/15 px-4 py-2 font-semibold transition hover:border-pine-700 active:scale-[0.98] disabled:opacity-40"
         >
           Execute (simulated)

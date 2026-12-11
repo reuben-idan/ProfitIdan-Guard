@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import BackendBanner from "@/components/BackendBanner";
 import TabBar from "@/components/TabBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ProfitPilot AI — the AI CFO for distributors",
   description:
-    "Investigates profit leaks, verifies every figure, forecasts cash risk, and drafts your next action. Built for African distributors.",
+    "Pilot investigates profit leaks, verifies every figure, forecasts cash risk, and drafts your next action. Built for African distributors.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg" },
 };
@@ -26,10 +27,12 @@ const NAV = [
 
 function BrandMark() {
   return (
-    <span aria-hidden="true" className="ring-conic rounded-lg p-[2px]">
-      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-pine-950 font-display text-base font-bold text-white">
-        P
-      </span>
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 flex-col items-center justify-center rounded-lg bg-pine-950 font-display text-lg font-bold leading-none text-white"
+    >
+      P
+      <span className="mt-0.5 h-0.5 w-4 rounded-full bg-gold-100" />
     </span>
   );
 }
@@ -38,6 +41,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-pine-950 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        >
+          Skip to content
+        </a>
         <header className="sticky top-0 z-20 border-b border-ink/10 bg-white/90 backdrop-blur">
           <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2.5" aria-label="Site">
             <Link href="/" className="flex items-center gap-2 py-1 pr-2">
@@ -71,7 +80,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
           </nav>
         </header>
-        <main className="mx-auto max-w-5xl px-4 pb-28 pt-5 sm:px-6 sm:pb-14 sm:pt-8">
+        <BackendBanner />
+        <main id="main" className="mx-auto max-w-5xl px-4 pb-28 pt-5 sm:px-6 sm:pb-14 sm:pt-8">
           {children}
         </main>
         <footer className="border-t border-ink/10 bg-white">

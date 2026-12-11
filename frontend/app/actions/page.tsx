@@ -5,6 +5,7 @@ import { api, type Action } from "@/lib/api";
 import ApprovalCard from "@/components/ApprovalCard";
 import EmptyState from "@/components/EmptyState";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import { Alert } from "@/components/ui";
 
 const FILTERS = ["all", "draft", "approved", "rejected", "executed_simulated"] as const;
 
@@ -39,7 +40,7 @@ export default function ActionsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Actions awaiting review
+          Your call, boss
         </h1>
         <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-ink/70">
           {drafts > 0 ? (
@@ -47,9 +48,10 @@ export default function ActionsPage() {
               <strong className="text-ink">{drafts} draft{drafts === 1 ? "" : "s"} need{drafts === 1 ? "s" : ""} your decision.</strong>{" "}
             </>
           ) : (
-            "All caught up. "
+            "All caught up — enjoy it. "
           )}
-          Nothing executes without your approval. Execution is simulated for the demo.
+          Pilot drafts, you decide. Nothing executes without approval, and execution is
+          simulated for the demo.
         </p>
       </div>
       <div className="no-print -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Filter by status">
@@ -72,17 +74,15 @@ export default function ActionsPage() {
         </div>
       </div>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-clay">
-          Failed to load: {error}
-        </p>
+        <Alert tone="bad" title="Couldn't load actions">{error}</Alert>
       )}
       {loading && <LoadingSkeleton lines={3} />}
       {!loading && shown.length === 0 && !error && (
         <EmptyState
           title={filter === "all" ? "No actions yet" : `No ${filter.replace(/_/g, " ")} actions`}
-          body="Draft one from an investigation's ranked recommendations, then approve it here."
+          body="Run a review and Pilot will rank your next moves — draft one, then approve it here."
           actionHref="/"
-          actionLabel="Run an investigation"
+          actionLabel="Run a review"
         />
       )}
       <div className="space-y-3">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { api, type InvestigationSummary } from "@/lib/api";
 import EmptyState from "@/components/EmptyState";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
-import { Card, Pill } from "@/components/ui";
+import { Alert, Card, Pill } from "@/components/ui";
 import { timeAgo } from "@/lib/format";
 
 export default function HistoryPage() {
@@ -30,24 +30,22 @@ export default function HistoryPage() {
     <div className="space-y-4">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Past investigations
+          Past reviews
         </h1>
         <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-ink/70">
           Every review is kept with its evidence and verdicts — your audit trail for the accountant.
         </p>
       </div>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-clay">
-          Failed to load: {error}
-        </p>
+        <Alert tone="bad" title="Couldn't load history">{error}</Alert>
       )}
       {loading && <LoadingSkeleton lines={4} />}
       {!loading && items.length === 0 && !error && (
         <EmptyState
-          title="No investigations yet"
-          body="Ask your first question and the review will be saved here with its proof."
+          title="No reviews yet"
+          body="Ask your first question and Pilot's answer will be saved here with its proof."
           actionHref="/"
-          actionLabel="Ask a question"
+          actionLabel="Ask Pilot a question"
         />
       )}
       <ul className="space-y-2.5">
@@ -71,8 +69,8 @@ export default function HistoryPage() {
       </ul>
       {!loading && items.length > 0 && !error && (
         <Card className="px-4 py-3 text-sm text-ink/65">
-          {items.length} review{items.length === 1 ? "" : "s"} on file. Note: on the free
-          backend tier, history resets when the server sleeps — export anything you need.
+          {items.length} review{items.length === 1 ? "" : "s"} on file. Heads-up: on the free
+          backend tier, history resets when the server sleeps — share or print anything you need to keep.
         </Card>
       )}
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { api, type InvestigationRecord } from "@/lib/api";
-import { formatMoney, severityRank, symbolFor } from "@/lib/format";
+import { formatMoney, severityRank, symbolFor, toolLabel } from "@/lib/format";
 import EvidenceDrawer from "./EvidenceDrawer";
 import VerdictBadge from "./VerdictBadge";
-import { Card } from "./ui";
+import { Card, Spinner } from "./ui";
 
 const SEVERITY_STYLE: Record<string, string> = {
   critical: "bg-clay text-white",
@@ -16,6 +17,7 @@ const SEVERITY_STYLE: Record<string, string> = {
 
 export default function InvestigationPanel({ record }: { record: InvestigationRecord }) {
   const [draftMsg, setDraftMsg] = useState<string | null>(null);
+  const [draftedId, setDraftedId] = useState<string | null>(null);
   const [drafting, setDrafting] = useState<number | null>(null);
 
   const ordered = useMemo(() => {
@@ -37,6 +39,7 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
   async function draft(action: InvestigationRecord["result"]["recommended_actions"][number], i: number) {
     setDrafting(i);
     setDraftMsg(null);
+    setDraftedId(null);
     try {
       const res = await api.draftAction({
         type: ["payment_reminder", "supplier_review", "purchase_hold"].includes(action.type ?? "")
@@ -48,7 +51,8 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
         verified_amount: action.amount ?? "0.00",
         currency,
       });
-      setDraftMsg(`Drafted ${res.id}. Review it on the Actions page — nothing sends itself.`);
+      setDraftedId(res.id);
+      setDraftMsg(`Drafted and waiting for your approval — nothing sends itself.`);
     } catch (err) {
       setDraftMsg(`Draft failed: ${(err as Error).message}`);
     } finally {
@@ -56,7 +60,7 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
     }
   }
 
-  const { steps, recommended_actions, narrative } = record.result;
+  const { steps, recommended_actions } = record.result;
   return (
     <div className="space-y-6">
       {!record.result.completed && (
@@ -70,7 +74,7 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
         </p>
       )}
       <Card className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3.5">
-        <p className="text-sm font-bold">TradeGuard</p>
+        <p className="text-sm font-bold">TradeGuard verdicts</p>
         <p className="font-display text-lg font-bold text-pine-700 tabular-nums">
           {counts.verified} <span className="font-sans text-xs font-semibold text-ink/60">verified</span>
         </p>
@@ -80,11 +84,14 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
         <p className="font-display text-lg font-bold text-clay tabular-nums">
           {counts.contradicted} <span className="font-sans text-xs font-semibold text-ink/60">contradicted</span>
         </p>
-        <p className="text-xs text-ink/55">{steps.length} tool calls · every figure recomputed</p>
+        <p className="text-xs text-ink/55">{steps.length} checks run · every figure recomputed from source rows</p>
       </Card>
 
-      <section>
-        <h2 className="text-lg font-bold tracking-tight">Findings, worst first</h2>
+      <section aria-label="Findings">
+        <h2 className="text-lg font-bold tracking-tight">What Pilot found — worst first</h2>
+        <p className="mt-0.5 text-sm text-ink/60">
+          Open any finding for its evidence: source records, recomputed amounts, and the checks TradeGuard ran.
+        </p>
         <div className="mt-2.5 space-y-3">
           {ordered.map(({ finding: f, verdict: v }) => (
             <Card key={`${f.title}`} className="p-4 sm:p-5">
@@ -107,22 +114,28 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
             </Card>
           ))}
         </div>
-        {narrative && (
-          <p className="mt-2.5 break-words text-sm leading-relaxed text-ink/60">Note: {narrative}</p>
-        )}
       </section>
 
-      <section>
+      <section aria-label="Recommended actions" id="next-move" className="scroll-mt-24">
         <h2 className="text-lg font-bold tracking-tight">Do this first</h2>
         <p className="mt-0.5 text-sm text-ink/60">
-          Ranked by cash freed fastest. Drafting prepares a message — approval still required.
+          Ranked by cash freed fastest. Drafting prepares a message — your approval still required.
         </p>
         {recommended_actions.length === 0 && (
           <p className="mt-2 rounded-lg bg-mist px-3.5 py-2.5 text-sm text-ink/60">
             No actions were drafted for this run.
           </p>
         )}
-        {draftMsg && <p role="status" className="mt-2 rounded-lg bg-pine-50 px-3.5 py-2.5 text-sm text-pine-900">{draftMsg}</p>}
+        {draftMsg && (
+          <p role="status" className="mt-2 rounded-lg bg-pine-50 px-3.5 py-2.5 text-sm text-pine-900">
+            {draftMsg}{" "}
+            {draftedId && (
+              <Link href="/actions" className="font-bold underline-offset-2 hover:underline">
+                Review it now →
+              </Link>
+            )}
+          </p>
+        )}
         <ol className="mt-2.5 space-y-2.5">
           {recommended_actions.map((a, i) => (
             <li key={i}>
@@ -151,9 +164,13 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
                   type="button"
                   onClick={() => draft(a, i)}
                   disabled={drafting === i}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-pine-800 px-5 py-2 text-sm font-bold text-white transition hover:bg-pine-900 active:scale-[0.98] disabled:opacity-40 sm:self-center"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-pine-800 px-5 py-2 text-sm font-bold text-white transition hover:bg-pine-900 active:scale-[0.98] disabled:opacity-40 sm:self-center"
                 >
-                  {drafting === i ? "Drafting…" : "Draft"}
+                  {drafting === i ? (
+                    <><Spinner /> Drafting…</>
+                  ) : (
+                    "Draft"
+                  )}
                 </button>
               </Card>
             </li>
@@ -161,18 +178,34 @@ export default function InvestigationPanel({ record }: { record: InvestigationRe
         </ol>
       </section>
 
-      <section>
-        <h2 className="text-lg font-bold tracking-tight">What the agent checked</h2>
-        <ol className="mt-2 divide-y divide-ink/10 rounded-xl border border-ink/10 bg-white text-sm shadow-card">
-          {steps.map((s, i) => (
-            <li key={i} className="flex flex-wrap items-baseline gap-x-2.5 px-4 py-2.5">
-              <span className="font-display font-bold text-pine-700 tabular-nums">{i + 1}.</span>
-              <span className="font-mono text-[13px] font-semibold">{s.tool}</span>
-              <span className="text-ink/55">
-                {s.status} · {s.evidence_ids.length} records
-              </span>
-            </li>
-          ))}
+      <section aria-label="Agent activity">
+        <h2 className="text-lg font-bold tracking-tight">How Pilot worked through it</h2>
+        <p className="mt-0.5 text-sm text-ink/60">
+          Each check ran as deterministic code over your records — the model chose the order, never the numbers.
+        </p>
+        <ol className="mt-2.5 space-y-0 rounded-xl border border-ink/10 bg-white px-4 py-2 shadow-card">
+          {steps.map((s, i) => {
+            const ok = s.status === "success";
+            return (
+              <li key={i} className="flex items-start gap-3 border-ink/10 py-2.5 text-sm [&:not(:last-child)]:border-b">
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                    ok ? "bg-pine-100 text-pine-800" : "bg-red-100 text-clay"
+                  }`}
+                >
+                  {ok ? "✓" : "!"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold leading-snug">{toolLabel(s.tool)}</span>
+                  <span className="mt-0.5 block font-mono text-xs text-ink/50">{s.tool}</span>
+                </span>
+                <span className="shrink-0 text-xs text-ink/55">
+                  {s.evidence_ids.length} record{s.evidence_ids.length === 1 ? "" : "s"}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>

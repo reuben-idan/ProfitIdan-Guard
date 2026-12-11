@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Finding, Verdict } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 
 export default function EvidenceDrawer({
   finding,
@@ -21,7 +22,7 @@ export default function EvidenceDrawer({
         aria-expanded={open}
         className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-sm font-semibold text-pine-800"
       >
-        {open ? "Hide evidence" : `Show evidence${total ? ` · ${passed}/${total} checks pass` : ""}`}
+        {open ? "Hide the proof" : `Why Pilot believes this${total ? ` · ${passed}/${total} checks pass` : ""}`}
         <svg
           viewBox="0 0 16 16"
           aria-hidden="true"
@@ -40,7 +41,7 @@ export default function EvidenceDrawer({
       {open && (
         <div className="space-y-3 rounded-lg bg-mist p-3.5 text-sm leading-relaxed">
           <p>
-            <span className="font-semibold">Records: </span>
+            <span className="font-semibold">Source records: </span>
             <span className="break-words font-mono text-xs">
               {(finding.evidence_ids ?? []).join(", ") || "none cited"}
             </span>
@@ -52,7 +53,11 @@ export default function EvidenceDrawer({
                 {finding.amount_checks.map((c, i) => (
                   <li key={i} className="flex flex-wrap items-baseline gap-x-2">
                     <span>{c.label}</span>
-                    <span className="font-mono font-semibold">{c.expected}</span>
+                    <span className="font-display font-bold tabular-nums">
+                      {c.expected !== undefined && c.expected !== null && c.expected !== "" && Number.isFinite(Number(c.expected))
+                        ? formatMoney(c.expected, finding.currency)
+                        : String(c.expected ?? "—")}
+                    </span>
                     {c.tool && <span className="text-xs text-ink/55">(re-ran {c.tool})</span>}
                   </li>
                 ))}
