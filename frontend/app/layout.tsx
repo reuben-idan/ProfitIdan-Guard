@@ -20,6 +20,7 @@ export const viewport: Viewport = {
 
 const NAV = [
   { href: "/", label: "Review" },
+  { href: "/tradeguard", label: "TradeGuard" },
   { href: "/history", label: "History" },
   { href: "/actions", label: "Actions" },
   { href: "/pricing", label: "Pricing" },
